@@ -1,13 +1,14 @@
-import {Inconsolata, Inter, Playfair_Display} from 'next/font/google'
+import { IBM_Plex_Sans, Merriweather } from 'next/font/google'
 
-export const inter = Inter({
-    subsets: ['latin'],
+export const serif = Merriweather({
+  subsets: ['latin'],
+  weight: ['400'],
+  variable: '--serif',
 })
 
-export const playfair = Playfair_Display({
-    subsets: ['latin'],
-})
-
-export const inconsolata = Inconsolata({
-    subsets: ['latin'],
+export const sans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  style: ['normal', 'italic'],
+  variable: '--sans',
 })

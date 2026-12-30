@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>Art</title>
+<!-- Paints the images for the pond and the stream. Serve the root of the repo and open /art/ to see them. -->
+<body style="background: #fcfdfe"><script type="module">
+import { fish, leaves, star, strokes, water } from './koi.mjs'
+import { molecule } from './molecule.mjs'
+import { scene } from './stream.mjs'
+const canvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height })
+const PAPER = [252, 253, 254]
+const K = 4 // pixels per unit
+
+// Crop a sheet. With a mask, the paper becomes transparent, except inside the mask.
+function crop(sheet, [x, y, w, h], outW, masks) {
+  const c = canvas(w * K, h * K), g = c.getContext('2d')
+  g.drawImage(sheet, -x * K, -y * K)
+  const im = g.getImageData(0, 0, c.width, c.height), d = im.data
+  let solid
+  if (masks) {
+    const m = canvas(c.width, c.height), k = m.getContext('2d')
+    k.setTransform(K, 0, 0, K, -x * K, -y * K)
+    for (const p of masks) { k.beginPath(); p.forEach((q) => k.lineTo(q[0], q[1])); k.fill() }
+    solid = k.getImageData(0, 0, c.width, c.height).data
+  }
+  for (let i = 0; i < d.length; i += 4) {
+    if (!masks) { for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, (d[i + k] / PAPER[k]) * 258); continue }
+    let a = 1 - Math.min(1, d[i] / PAPER[0], d[i + 1] / PAPER[1], d[i + 2] / PAPER[2])
+    a = a < 0.02 ? 0 : Math.min(1, a * 1.7) // paint also hides a little of what is below
+    a = Math.max(a, solid[i + 3] / 255)
+    if (a) for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, (d[i + k] - PAPER[k] * (1 - a)) / a)
+    d[i + 3] = a * 255
+  }
+  g.putImageData(im, 0, 0)
+  const out = canvas(outW, Math.round((outW * h) / w)), o = out.getContext('2d')
+  o.imageSmoothingQuality = 'high'
+  o.drawImage(c, 0, 0, out.width, out.height)
+  document.body.append(out)
+  return out.toDataURL()
+}
+const sheet = () => canvas(1440 * K, 900 * K)
+const art = {}
+for (const name of ['red', 'blue', 'gold']) {
+  const s = sheet(), body = fish(s, name)
+  art['koi-' + name] = crop(s, [250, 270, 780, 360], 2048, [body])
+}
+{ const s = sheet(), m = leaves(s); art.lotus = crop(s, [540, 270, 400, 360], 1400, m) }
+{
+  const s = water(); document.body.append(s);
+  const t = sheet(); strokes(t); crop(t, [270, 0, 900, 900], 2000)
+  const c = canvas(2000, 2000), g = c.getContext('2d')
+  g.drawImage(s, 0, 0, 2000, 2000)
+  g.globalCompositeOperation = 'multiply'
+  g.drawImage(document.body.lastElementChild, 0, 0)
+  art.water = c.toDataURL()
+}
+{ const s = sheet(), m = star(s); art.star = crop(s, [310, 40, 820, 820], 512, [m]) }
+{ const s = sheet(), [x0, y0, x1, y1] = molecule(s); art['title-molecule'] = crop(s, [x0 - 30, y0 - 30, x1 - x0 + 60, y1 - y0 + 60], 1000, []) }
+// The water on Work and Projects
+// The site also has a smaller copy of the first three, stream-<name>-m.webp: see components/Scene.js for its width.
+for (const name of ['work', 'papers', 'projects', 'work-s', 'papers-s', 'projects-s']) {
+  const c = scene(name)
+  document.body.append(c)
+  art['stream-' + name] = c.toDataURL()
+}
+window.art = art
+</script>

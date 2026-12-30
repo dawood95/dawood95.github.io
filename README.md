@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# dawood95.github.io
 
-## Getting Started
+Next.js, exported as static files. GitHub Actions deploys `master`.
 
-First, run the development server:
+## Add a post
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Add a file to `content/writing`. The file name becomes the URL: `my-post.md` becomes `/writing/my-post/`.
+2. Start the file with a title and a date:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```markdown
+   ---
+   title: My post
+   date: 2027-01-15
+   summary: One line for the list. Optional.
+   draft: true
+   ---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+   Text in Markdown. Math works: $K u = f$.
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+3. Run `npm run dev` to read it. Drafts show only there.
+4. Remove `draft: true` and push to `master`.
 
-## Learn More
+Put images in `public/media` and link them as `/media/name.webp`.
+For a display equation, put each `$$` on its own line.
 
-To learn more about Next.js, take a look at the following resources:
+## Other content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `app/page.js`: the home page
+- `app/work/page.js`: the work entries
+- `content/papers.js`: papers and patents
+- `content/projects/<name>.md`: one file per project. Copy `_template.md`. The page groups them by year, newest first.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## The pond
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- `art/`: the code that paints the koi, the lotus, the water and the stream. Serve the root of the repo and open `/art/` to see them.
+- `public/media`: the finished paintings
+- `lib/pond.mjs`: how the koi swim, and how the flat paintings bend with them (WebGL)
+- `components/Scene.js`: the paintings on Work and Projects, in three files each: full, `-m` (smaller) and `-s` (phones)
+- `components/Pond.js`: motion and touch on the home page

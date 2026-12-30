@@ -1,3 +1,263 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'katex/dist/katex.min.css';
+
+:root {
+  --paper: #fcfdfe;
+  --ink: #2a3252;      /* indigo */
+  --wash: #5d6786;     /* thinned indigo, for secondary text */
+  --cobalt: #2c5c9e;   /* links */
+  --sky: #b9d2ea;
+  --rose: #d8725f;
+  --edge: clamp(1.5rem, 6vw, 6rem); /* side margin of the header and the pages */
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; color: var(--ink); font: 400 1.0625rem/1.65 var(--sans), sans-serif; }
+h1, h2, h3, p, ul, figure { margin: 0; padding: 0; font-weight: 400; }
+ul { list-style: none; }
+h1, h2, .prose h3 { font-family: var(--serif), serif; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.5rem + 1.8vw, 2.7rem); line-height: 1.25; letter-spacing: -0.012em; }
+h2 { font-size: 1.5rem; line-height: 1.35; }
+h3 { font-size: 1.0625rem; font-weight: 500; }
+p, li, h3, figcaption { text-wrap: pretty; }
+a {
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-decoration-color: var(--sky);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+@media (hover: hover) { a:hover, .bar a:hover { text-decoration-color: var(--rose); } }
+:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 4px; border-radius: 2px; }
+
+.hidden { position: absolute; clip-path: inset(50%); } /* The nav shows the page name; screen readers still get a title */
+
+.page { --top: clamp(3.5rem, 9vw, 7rem); width: min(64rem, 100% - 2 * var(--edge)); margin-inline: auto; padding-block: var(--top) 5rem; }
+/* Text keeps a readable line length; pictures use the full width */
+.page :is(p, ul, ol, blockquote, table, .math-display) { max-width: 44rem; }
+/* Sections: only size and space divide them. The gap above a heading is much larger than the gap below it. */
+.page > section { scroll-margin-top: 3.5rem; }
+.page > section ~ section { margin-top: clamp(4.5rem, 3.5rem + 3.5vw, 6rem); }
+.page > section > h2 { margin-bottom: 1.2rem; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 1.875rem); }
+.page > .entry > h2 { margin-bottom: 0.1rem; }
+
+.bar {
+  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+  height: 4.5rem; padding: 0.5rem var(--edge) 0;
+}
+.bar a { position: relative; padding-block: 0.6rem; color: var(--ink); text-decoration-color: transparent; }
+.bar > a { white-space: nowrap; font-family: var(--serif), serif; font-size: clamp(1.05rem, 5vw, 1.5rem); }
+body:has(.home) .bar > a { visibility: hidden; } /* Home already says the name. It keeps its room, so the menu sits at the same height on every page. */
+.bar a[aria-current] { text-decoration-color: var(--rose); }
+.bar nav { display: flex; margin-left: auto; gap: clamp(0.9rem, 3vw, 1.7rem); }
+
+@media (max-width: 23rem) { :root { --edge: 1rem; } .bar { font-size: 0.95rem; } .bar nav { gap: 0.7rem; } }
+
+/* Home: one screen. --s is the size of the pond, --x and --y its middle. */
+.home { display: flex; flex: 1; padding: 0 clamp(1.5rem, 6vw, 6rem); }
+.hello { position: relative; z-index: 1; max-width: clamp(23rem, 33vw, 29rem); margin-block: auto; padding-bottom: 5rem; pointer-events: none; }
+.hello > * { pointer-events: auto; }
+.hello p { margin-top: 1rem; }
+.links { display: flex; gap: 1.4rem; }
+.pond { --s: min(100svh, 62vw); --x: 71%; --y: 53%; position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
+.pond canvas, .pond img { position: absolute; }
+.pond canvas { inset: 0; width: 100%; height: 100%; }
+.pond img { left: var(--x); top: var(--y); transform: translate(-50%, -50%); height: auto; }
+.pond .water { width: var(--s); mix-blend-mode: multiply; }
+.pond .still { width: var(--s); }
+.pond .lotus { width: calc(var(--s) * 0.4444); }
+@media (max-width: 56rem) {
+  .home { flex-direction: column; }
+  .hello { max-width: 29rem; margin-block: 0.6rem 0; padding: 0; font-size: 1rem; line-height: 1.5; }
+  .hello p { margin-top: 0.75rem; }
+  /* The pond runs off the bottom of the screen, so only its upper part shows */
+  .pond { --s: clamp(24rem, (100svh - 27rem) / 0.54, min(150vw, 52rem)); --y: max(100% - 0.1 * var(--s), 32rem + 0.42 * var(--s)); --x: 50%; }
+}
+/* Small phones: the words take more lines, so the pond starts lower. Short ones also get tighter lines. */
+@media (max-width: 24rem) { .pond { --y: max(100% - 0.1 * var(--s), 35rem + 0.42 * var(--s)); } }
+@media (max-width: 24rem) and (max-height: 38rem) { .pond { --y: calc(29.75rem + 0.42 * var(--s)); } .hello { font-size: 0.95rem; line-height: 1.45; } .hello p { margin-top: 0.55rem; } }
+
+/* A big koi that swims in from the right edge. The words at the top of the page leave room for it. */
+html, body { overflow-x: clip; }
+.page { position: relative; }
+.koi { position: absolute; z-index: -1; height: auto; }
+.koi.gold { width: 10rem; right: -2.2rem; top: 1rem; scale: -1 1; rotate: -15deg; } /* rising, against the diving red koi */
+
+/* Painted water (art/stream.mjs). It runs off the edge of the window, and the paper in it is clear. */
+.scene { position: absolute; z-index: -1; --out: calc(50% - 50vw); right: var(--out); display: block; pointer-events: none; mix-blend-mode: multiply; }
+.scene img { display: block; width: 100%; height: auto; }
+.scene:is(.work, .projects) { width: 100vw; top: 0.25rem; } /* just below the menu, on both pages */
+.scene.work { top: -0.5rem; }
+.scene.projects { right: auto; left: var(--out); }
+.scene.papers { position: relative; right: auto; width: 100vw; margin: 3.5rem var(--out) -8vw; }
+.lead { padding: calc(62vw - 3.25rem) 0 3rem; }
+.lead h1 { font-size: clamp(1.6rem, 1.25rem + 1.5vw, 2.25rem); line-height: 1.4; letter-spacing: 0; }
+.lead p { margin-top: 1rem; text-wrap: pretty; }
+.lead h1 a { color: var(--ink); }
+/* On Work, the opening is a long sentence, so it is set to be read, and the job headings are the loud part */
+.work .lead h1 { font-size: clamp(1.35rem, 1.1rem + 1.05vw, 1.75rem); line-height: 1.5; }
+.work .lead h1 a { text-decoration-thickness: 1.5px; text-underline-offset: 0.26em; }
+.work > section > h2 { font-size: clamp(1.75rem, 1.45rem + 1.35vw, 2.375rem); line-height: 1.2; letter-spacing: -0.018em; }
+.work > .entry > h2 { margin-bottom: 0.4rem; }
+.work .when { font-size: 1.0625rem; }
+.work .when + * { margin-top: 1rem; }
+@media (min-width: 40.01rem) {
+  /* On Work, the koi has all the room right of the words, so it grows with the window and never drifts from them */
+  .page.work { --top: clamp(3rem, 6vw, 5rem); }
+  .scene.work { top: -1.5rem; width: clamp(33vw, 50vw - 10rem, 60rem); }
+  .lead { padding: 1rem 32% 4.5rem 0; }
+  .work .lead h1 a { white-space: nowrap; }
+  /* On Projects, a stream crosses the page and the words start a little below it. Small windows cut its thin right end. */
+  .scene.projects { top: -1rem; width: max(100vw, 72rem); }
+  .scene.projects + .lead { padding: calc(0.146 * max(100vw, 72rem) - var(--top) + 2.25rem) 0 1.4rem; }
+}
+@media (min-width: 56rem) {
+  .koi.gold { width: 17rem; right: -8rem; top: 2.5rem; }
+}
+@media (min-width: 75rem) { .scene.papers { margin-bottom: -19vw; } } /* its lower right part hangs beside the papers */
+
+/* Work */
+.when { color: var(--wash); font-size: 0.95rem; }
+.entry > * + p { margin-top: 0.8rem; }
+.entry > .when { margin-top: 0; }
+.points { list-style: disc; padding-left: 1.1rem; }
+.points li::marker { color: var(--rose); }
+.points li + li { margin-top: 0.45rem; }
+/* Three pictures fill the column. More of them, or a small screen, run off the window's edge and scroll sideways.
+   100cqw is the width of the column, so the row starts and ends level with the text. */
+.entry { container-type: inline-size; }
+.strip {
+  --gap: 1.5rem; --side: calc(50vw - 50cqw);
+  --item: min(max(19rem, (100cqw - 2 * var(--gap)) / 3), 100cqw - 1.75rem);
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--item); justify-content: start; gap: var(--gap);
+  margin: 1.25rem calc(50% - 50vw) 0; padding: 0.5rem var(--side) 0.8rem; scroll-padding-inline: var(--side);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+}
+.strip:focus-visible { outline-offset: -2px; } /* the row is as wide as the window, so the outline goes inside */
+@media (max-width: 40rem) { .strip { --gap: 1rem; } }
+/* The scrollbar is a thin line, as long as the column. The clear border makes it easier to grab. */
+.strip::-webkit-scrollbar { height: 14px; }
+.strip::-webkit-scrollbar-track { margin-inline: var(--side); }
+.strip::-webkit-scrollbar-thumb { border: solid transparent; border-width: 5px 0; border-radius: 2px / 7px; background: var(--sky) content-box; }
+.strip::-webkit-scrollbar-thumb:is(:hover, :active) { background-color: var(--cobalt); }
+@supports not selector(::-webkit-scrollbar) { .strip { scrollbar-width: thin; scrollbar-color: var(--sky) transparent; } }
+.strip > * { scroll-snap-align: start; }
+figcaption { color: var(--wash); font-size: 0.95rem; line-height: 1.5; margin-top: 0.5rem; }
+.frame { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 3px; background: #eef3f8; }
+.frame > * { display: block; width: 100%; height: 100%; object-fit: cover; background: center / cover no-repeat; }
+.plot { background: none; }
+.plot > * { background-size: contain; object-fit: contain; mix-blend-mode: multiply; }
+/* Two pictures in one box, one above the other, with the same crop */
+.stack { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; background: none; }
+.stack > * { object-position: 50% 33%; }
+/* CoCoa: the overview, the plots and the results are as tall as a 16:9 picture. The plots are as wide as two. */
+.strip.mixed { --tall: calc(var(--item) * 9 / 16); grid-auto-columns: auto; }
+.strip.mixed > * { width: var(--item); }
+.strip.mixed > .properties { width: auto; }
+.properties > svg { display: block; height: var(--tall); font-size: 12px; fill: var(--wash); }
+.properties .title { fill: var(--ink); font-size: 13px; }
+.properties line { stroke: var(--sky); opacity: 0.7; }
+.properties image { mix-blend-mode: multiply; }
+.overview { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto minmax(min-content, 1fr); grid-template-rows: auto 1fr auto; height: var(--tall); font-size: 0.72rem; line-height: 1.15; }
+.step { display: grid; justify-items: center; align-content: start; gap: 0.25rem; min-width: 0; text-align: center; }
+.step > * { max-width: 100%; }
+.step > :is(img, svg) { height: 2.8rem; object-fit: contain; mix-blend-mode: multiply; }
+.step > span { width: min-content; max-width: none; }
+.overview svg { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.overview svg text { fill: var(--ink); stroke: none; font-size: 19px; }
+.overview .coder { fill: color-mix(in srgb, var(--rose) 35%, transparent); }
+.next { display: grid; place-items: center; height: 2.8rem; }
+.next .arrow { width: 0.8rem; }
+.next.back .arrow { rotate: 180deg; }
+.next.down { height: auto; }
+.next.down .arrow { rotate: 90deg; }
+.results { border-collapse: collapse; font-size: 0.8125rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.results caption { caption-side: bottom; padding-top: 0.5rem; color: var(--wash); font-size: 0.95rem; line-height: 1.5; text-align: left; text-wrap: pretty; }
+.results tr { height: calc(var(--tall) / 8); }
+.results :is(th, td) { padding: 0; font-weight: 400; text-align: right; }
+.results th:first-child { text-align: left; }
+.results thead th { color: var(--wash); }
+@media (min-width: 40rem) {
+  .year { display: grid; grid-template-columns: 8rem minmax(0, 1fr); align-items: baseline; }
+  .page .posts { max-width: min(44rem, 100% - 13rem); } /* keeps clear of the koi */
+  .year:first-of-type li:first-child { padding-right: 0; }
+}
+
+/* Lists */
+.papers li + li { margin-top: 1.4rem; }
+.papers p { color: var(--wash); font-size: 0.95rem; line-height: 1.55; }
+
+/* Projects, by year. The pictures lie on the paper. A square one is not cropped: it starts at the left, above its words. */
+.page > .made ~ .made { margin-top: clamp(3rem, 2.5rem + 1.6vw, 3.75rem); } /* years sit closer than the jobs on Work */
+.gallery { display: grid; gap: 2.4rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20.5rem), 1fr)); font-size: 0.95rem; }
+.gallery .frame { margin-bottom: 0.8rem; background: none; }
+.gallery .frame > * { object-fit: contain; object-position: left; background-position: left; background-size: contain; }
+.gallery .links { margin-top: 0.3rem; }
+
+/* Writing: posts grouped by year. The list stops short of the koi. */
+.page .posts { max-width: none; }
+.page.writing { padding-top: clamp(4.5rem, 12vw, 9rem); }
+.year:first-of-type li:first-child { padding-right: 6rem; } /* clear of the koi on phones */
+.posts li + li { margin-top: 2rem; }
+.posts h3 { font-family: var(--serif), serif; font-size: 1.3rem; font-weight: 400; line-height: 1.4; }
+.posts p { margin-top: 0.3rem; }
+.posts time { display: block; margin-top: 0.2rem; }
+.posts time, .post time { color: var(--wash); font-size: 0.95rem; }
+
+/* Post. One template for every post:
+   - Text runs in a column of about 70 characters. Figures wider than 1000 px get a wider track.
+     Grid lines place both, so nothing needs negative margins.
+   - The header puts the title and its painting side by side, in the flow.
+   - One vertical rhythm: --flow between blocks, more before headings and around figures. */
+.post {
+  --text: 42rem; --wide: 58rem; --flow: 1.25rem;
+  --side: max(0rem, (min(var(--wide), 100%) - min(var(--text), 100%)) / 2);
+  display: grid; grid-template-columns: [wide-start] var(--side) [text-start] minmax(0, var(--text)) [text-end] var(--side) [wide-end];
+  justify-content: center; max-width: none;
+}
+.post > * { grid-column: text; }
+.post > .post-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(1rem, 4vw, 2.5rem); margin-bottom: 2.6rem; }
+.post-title { display: grid; justify-items: start; align-content: start; }
+.back { margin: -0.4rem 0 1rem -0.5rem; padding: 0.1rem 0.5rem; color: var(--wash); font-size: 1.5rem; line-height: 1.2; text-decoration: none; border-radius: 3px; }
+.back:hover { color: var(--ink); }
+.post-head h1 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem); }
+.post-head time { margin-top: 0.7rem; color: var(--wash); font-size: 0.95rem; }
+.page.post { padding-top: clamp(1.5rem, 4vw, 3rem); } /* the back link and title fill the top */
+.post-art { width: clamp(5rem, 16vw, 10rem); height: auto; margin-top: 2.6rem; } /* level with the title, below the back link */
+@media (max-width: 40rem) {
+  /* On phones the painting sits beside the back link, and the title gets the full width */
+  .post-title { display: contents; }
+  .back { grid-area: 1 / 1; align-self: center; margin-bottom: 0; }
+  .post-art { grid-area: 1 / 2; align-self: center; width: 4.5rem; margin: 0; }
+  .post-head h1 { margin-top: 1rem; }
+  .post-head :is(h1, time) { grid-column: 1 / -1; }
+}
+
+.prose { display: grid; grid-template-columns: subgrid; grid-column: wide; font-size: 1.1rem; line-height: 1.75; }
+.prose > * { grid-column: text; min-width: 0; }
+.prose > * + * { margin-top: var(--flow); }
+.prose > h2 { margin-top: calc(var(--flow) * 2.6); }
+.prose > h3 { margin-top: calc(var(--flow) * 1.8); }
+.prose > h3 { font-size: 1.25rem; font-weight: 400; line-height: 1.4; }
+.prose > h2 + h3 { margin-top: var(--flow); }
+.prose > :is(h2, h3) + * { margin-top: calc(var(--flow) * 0.6); }
+.prose > :is(figure, .katex-display, table, blockquote) { margin-block: calc(var(--flow) * 1.6); }
+.prose > :is(figure, .katex-display, table, blockquote) + * { margin-top: 0; }
+.prose > figure.wide { grid-column: wide; }
+.prose figure { display: grid; justify-items: center; }
+.prose figure img { max-width: 100%; max-height: min(85svh, 44rem); width: auto; height: auto; object-fit: contain; mix-blend-mode: multiply; border-radius: 3px; }
+.prose figcaption { justify-self: stretch; max-width: var(--text); margin-inline: auto; text-align: center; }
+.prose img, .prose video { display: block; max-width: 100%; height: auto; }
+.prose ul, .prose ol { padding-left: 1.3rem; }
+.prose ul { list-style: disc; }
+.prose li + li { margin-top: 0.35rem; }
+.prose pre { overflow-x: auto; padding: 1rem 1.2rem; background: #f1f5f9; border-radius: 3px; font-size: 0.92rem; line-height: 1.6; }
+.prose code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+.prose blockquote { margin-inline: 0; padding-left: 1.2rem; border-left: 3px solid var(--sky); color: var(--wash); }
+.prose .katex { white-space: nowrap; } /* keep 10^60 on one line */
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.3rem; }
+.prose table { justify-self: start; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { text-align: left; padding: 0.4rem 1.2rem 0.4rem 0; border-bottom: 1px solid var(--sky); }
+.prose th { font-weight: 500; }
+.prose [align=right] { text-align: right; }
+.prose tr > :last-child { padding-right: 0; }

@@ -1,14 +1,31 @@
-import { inter } from './fonts.js'
+import Link from 'next/link'
+import Nav from '../components/Nav.js'
+import Visits from '../components/Visits.js'
+import { site } from '../content/person.js'
+import { sans, serif } from './fonts.js'
 import './globals.css'
 
+const description = 'Applied AI researcher and generalist engineer. I love taking challenging, research-heavy problems from hypothesis all the way to product.'
+
 export const metadata = {
-  title: 'Sheik Dawood',
+  metadataBase: new URL(site),
+  title: { default: 'Sheik Dawood | Applied AI researcher', template: '%s | Sheik Dawood' },
+  description,
+  alternates: { canonical: './' }, // each page's own address
+  openGraph: { siteName: 'Sheik Dawood', url: './', images: ['/media/share.jpg'] }, // the title and description come from the page
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" class="bg-stone-100">
-      <body className={inter.className}>{children}</body>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body>
+        <header className="bar">
+          <Link href="/">Sheik Dawood</Link>
+          <Nav />
+        </header>
+        {children}
+        {process.env.NODE_ENV === 'production' && <Visits />}
+      </body>
     </html>
   )
 }
