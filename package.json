@@ -5,15 +5,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
-    "katex": "^0.19.1",
-    "next": "^14.2.35",
-    "react": "^18",
-    "react-dom": "^18",
+    "katex": "^0.19.5",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "rehype-katex": "^7.0.1",
     "rehype-stringify": "^10.0.1",
     "remark-gfm": "^4.0.1",
@@ -21,5 +20,8 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "unified": "^11.0.5"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }

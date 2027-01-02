@@ -24,7 +24,7 @@ An image on its own line becomes a figure. Put it in public/media. The words in 
 for people who can't see it. The words in quotes, if any, become a caption under it. Images 1000 px or
 wider spread wider than the text.
 
-![What the image shows](/media/logp.webp "An optional caption")
+![What the image shows](/media/name.webp "An optional caption")
 
 | Column | Number |
 | --- | --: |

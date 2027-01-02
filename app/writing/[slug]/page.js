@@ -10,13 +10,13 @@ export function generateStaticParams() {
 
 const find = (slug) => getPosts().find((p) => p.slug === slug)
 
-export function generateMetadata({ params }) {
-  const post = find(params.slug)
+export async function generateMetadata({ params }) {
+  const post = find((await params).slug)
   return post ? { title: post.title, description: post.summary } : {}
 }
 
 export default async function Post({ params }) {
-  const post = find(params.slug)
+  const post = find((await params).slug)
   if (!post) notFound()
   return (
     <article className="page post">
